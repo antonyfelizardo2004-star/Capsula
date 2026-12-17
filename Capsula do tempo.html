@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#6d1b33">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Cápsula do tempo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<script>
+/* ================== AJUSTES — edite só esta parte ================== */
+const CONFIG = {
+  nomes: "Anthony & Érica",        // nomes do casal
+  casamento: "2026-12-17",          // data do casamento (ano-mês-dia)
+  abrirEm: "2027-12-17",            // data em que a cápsula abre (ano-mês-dia)
+  mensagem: "Vale tudo: foto simples, foto boba, foto bonita. Tire agora ou escolha da galeria. Ela fica guardada na nossa cápsula até o dia da abertura.",
+  cloudName: "js1erbf9",            // do Cloudinary (painel inicial)
+  uploadPreset: "capsula",          // nome do upload preset "Unsigned" criado no Cloudinary
+  tag: "capsula-casamento",         // etiqueta das fotos (pode deixar assim)
+  senhaEspiar: "1234",              // senha para o casal ver as fotos antes da data
+  cor: "oliva"                      // cor do site: oliva, salvia, vinho, noite, rose, lilas ou preto
+};
+/* =================================================================== */
+</script>
+<script>
+const TEMAS={
+ oliva:{main:"#3e5634",acc:"#d9c98f",bg:"#fafaf5",line:"#dfe3d2",soft:"#66704f",ink:"#1f2a19",light:"#ffffff",sub:"#dfe6cf",olive:"#7d8240"},
+ vinho:{main:"#6d1b33",acc:"#e2b866",bg:"#f7e9ea",line:"#e6cdd3",soft:"#7a5560",ink:"#2b0f19",light:"#fff6f2",sub:"#f3d9df"},
+ salvia:{main:"#3f5a48",acc:"#e3c88a",bg:"#eef2ec",line:"#d3ddd2",soft:"#5c6e60",ink:"#18251c",light:"#f6f3ea",sub:"#dbe6dc"},
+ noite:{main:"#14213d",acc:"#d9b26a",bg:"#eceff5",line:"#d2d8e4",soft:"#5a6478",ink:"#0f1729",light:"#f4f1ea",sub:"#cfd7e8"},
+ rose:{main:"#a8506a",acc:"#f3dcae",bg:"#fbeff1",line:"#f0d3da",soft:"#8a5a66",ink:"#3a1520",light:"#fffaf8",sub:"#fbe1e7"},
+ lilas:{main:"#5b3f7a",acc:"#e9c98b",bg:"#f2edf7",line:"#ddd3e8",soft:"#6c5e7d",ink:"#22172e",light:"#fbf8ff",sub:"#e3d8f0"},
+ preto:{main:"#1b1b1b",acc:"#d4b26a",bg:"#f3f1ee",line:"#dedad4",soft:"#66615a",ink:"#141414",light:"#faf8f4",sub:"#d9d5cc"}
+};
+const T=TEMAS[(CONFIG.cor||"vinho").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")]||TEMAS.oliva;
+{const r=document.documentElement.style;r.setProperty("--wine",T.main);r.setProperty("--gold",T.acc);r.setProperty("--bg",T.bg);r.setProperty("--line",T.line);r.setProperty("--soft",T.soft);r.setProperty("--ink",T.ink);r.setProperty("--light",T.light);r.setProperty("--sub",T.sub);r.setProperty("--olive",T.olive||T.main);
+document.querySelector('meta[name=theme-color]').content=T.main;}
+</script>
+<style>
+:root{color-scheme:light;--bg:#f7e9ea;--panel:#fff;--ink:#2b0f19;--soft:#7a5560;--wine:#6d1b33;--line:#e6cdd3;--gold:#e2b866;--light:#fff6f2;--sub:#f3d9df}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Jost,system-ui,sans-serif;overflow-x:clip}
+.pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto}
+header{background:var(--wine);color:var(--light);padding-top:calc(env(safe-area-inset-top,0px) + 2.5rem);padding-bottom:4.5rem;text-align:center}
+header small{color:var(--gold);font:500 13px Jost,sans-serif;letter-spacing:.2em}
+header h1{font:italic 500 clamp(44px,9vw,76px)/1.05 "Cormorant Garamond",Georgia,serif;margin:10px 0 6px}
+header p{margin:0;font:500 22px "Cormorant Garamond",Georgia,serif}
+.orn{display:flex;align-items:center;gap:12px;justify-content:center;margin:16px auto;color:var(--gold)}
+.orn i{height:1.5px;width:110px;background:var(--gold)}.orn b{width:12px;height:12px;background:var(--gold);transform:rotate(45deg)}
+.count{font:600 clamp(34px,6vw,48px)/1 "Cormorant Garamond",serif;color:var(--gold)}
+.countl{font:400 15px Jost,sans-serif;color:var(--sub);margin:4px 0 0}
+main{padding-block:0 48px}
+.send{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px;display:grid;gap:14px;margin-top:-48px;position:relative;box-shadow:0 20px 40px -24px rgba(20,30,15,.35)}
+h2{font:600 30px/1.1 "Cormorant Garamond",serif;margin:0;color:var(--wine)}
+.btns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:480px){.btns{grid-template-columns:minmax(0,1fr)}}
+.big{min-height:64px;border-radius:14px;border:0;font:500 18px Jost,sans-serif;cursor:pointer;padding:0 16px}
+.cam{background:var(--wine);color:#fff}
+.gal{background:transparent;color:var(--olive,var(--wine));border:2px solid var(--olive,var(--wine))}
+.big:disabled{opacity:.5}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+label{display:grid;gap:6px;font-weight:500;font-size:14px}
+input{font:16px Jost,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-height:44px;width:100%}
+.status{margin:0;font-size:15px;color:var(--soft);min-height:1.4em}
+.ok{color:#2f7a45}.err{color:#b3261e}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--olive,var(--gold));transition:width .2s}
+.sec{margin-top:34px;display:grid;gap:14px}
+.sealed{background:var(--wine);color:var(--light);border-radius:20px;padding:34px 22px;text-align:center;display:grid;gap:10px;justify-items:center}
+.sealed svg{width:120px}
+.sealed p{margin:0;max-width:44ch}
+.sealed .d{font:600 34px "Cormorant Garamond",serif;color:var(--gold)}
+.ghost{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;font:500 15px Jost,sans-serif;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.grid img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:var(--line);cursor:zoom-in}
+.empty{color:var(--soft);text-align:center;padding:24px;border:1px dashed var(--line);border-radius:14px;margin:0}
+.qr{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:22px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px}
+.qr img{width:100%;border-radius:8px}
+.qr p{margin:0 0 8px}
+.note{font-size:14px;color:var(--soft)}
+@media(max-width:600px){.qr{grid-template-columns:minmax(0,1fr)}.qr img{max-width:300px;justify-self:center}}
+dialog{border:0;padding:0;background:transparent;max-width:94vw}
+dialog::backdrop{background:rgba(20,5,10,.88)}
+dialog img{max-width:94vw;max-height:88vh;border-radius:8px;display:block}
+</style>
+</head>
+<body>
+<header class="pad"><div class="wrap">
+<small>CÁPSULA DO TEMPO</small>
+<h1 id="names"></h1>
+<p id="wed"></p>
+<div class="orn"><i></i><b></b><i></i></div>
+<div class="count" id="count">…</div>
+<p class="countl" id="countl">fotos guardadas</p>
+</div></header>
+
+<main class="pad"><div class="wrap">
+<section class="send">
+<h2>Guarde um momento</h2>
+<p class="note" id="msg" style="margin:0"></p>
+<label for="who">Seu nome (opcional)<input id="who" maxlength="40" placeholder="Como quer ser lembrado"></label>
+<div class="btns">
+<button class="big cam" id="bcam" type="button">📷 Tirar foto</button>
+<button class="big gal" id="bgal" type="button">Escolher da galeria</button>
+</div>
+<input id="fcam" type="file" accept="image/*" capture="environment" hidden>
+<input id="fgal" type="file" accept="image/*" multiple hidden>
+<div class="bar" id="bar" hidden><i id="bari"></i></div>
+<p class="status" id="st"></p>
+</section>
+
+<section class="sec">
+<h2>Dentro da cápsula</h2>
+<div id="gal"></div>
+</section>
+
+<section class="sec">
+<h2>QR Code da cápsula</h2>
+<div class="qr">
+<img id="qrimg" alt="Cartão com QR Code que abre esta cápsula">
+<div>
+<p>Quem escanear este código abre a cápsula e envia fotos direto da câmera, sem baixar nada.</p>
+<p class="note">Para salvar e imprimir: no celular, toque e segure a imagem; no computador, clique com o botão direito e escolha “Salvar imagem”.</p>
+</div>
+</div>
+</section>
+</div></main>
+
+<dialog id="dlg"><img id="dimg" alt="Foto ampliada"></dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+{
+const C=CONFIG,$=id=>document.getElementById(id);
+const fmt=v=>{if(!v)return'';const[y,m,d]=v.split('-');return`${d}.${m}.${y}`};
+const today=()=>{const t=new Date();return`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`};
+const ready=C.cloudName&&C.cloudName!=='SEU_CLOUD_NAME';
+let fotos=[],peek=false,loaded=false,busy=false;
+try{peek=sessionStorage.getItem('espiar')==='1'}catch(e){}
+try{$('who').value=localStorage.getItem('capsula-nome')||''}catch(e){}
+$('who').addEventListener('change',()=>{try{localStorage.setItem('capsula-nome',$('who').value.trim())}catch(e){}});
+$('names').textContent=C.nomes;$('wed').textContent=fmt(C.casamento);$('msg').textContent=C.mensagem;
+document.title='Cápsula do tempo · '+C.nomes;
+
+function st(t,k){$('st').textContent=t;$('st').className='status'+(k?' '+k:'')}
+const sealed=()=>C.abrirEm&&today()<C.abrirEm&&!peek;
+const thumb=p=>`https://res.cloudinary.com/${C.cloudName}/image/upload/c_fill,w_400,h_400,q_auto,f_auto/v${p.version}/${p.public_id}.${p.format}`;
+const full=p=>`https://res.cloudinary.com/${C.cloudName}/image/upload/q_auto,f_auto/v${p.version}/${p.public_id}.${p.format}`;
+
+function render(){
+ $('count').textContent=loaded?fotos.length:'…';
+ $('countl').textContent=fotos.length===1?'foto guardada':'fotos guardadas';
+ const g=$('gal');
+ if(sealed()){
+  g.innerHTML=`<div class="sealed">
+  <svg viewBox="0 0 120 100" aria-hidden="true"><rect x="10" y="34" width="100" height="60" rx="8" fill="#fff" fill-opacity=".14"/><rect x="4" y="22" width="112" height="20" rx="6" fill="#fff" fill-opacity=".24"/><rect x="52" y="22" width="16" height="72" fill="${T.acc}"/><circle cx="60" cy="60" r="12" fill="${T.acc}"/><path d="M56 60v-4a4 4 0 0 1 8 0v4" stroke="${T.main}" stroke-width="2.5" fill="none"/><rect x="54" y="59" width="12" height="9" rx="2" fill="${T.main}"/></svg>
+  <p>A cápsula está lacrada até</p><div class="d">${fmt(C.abrirEm)}</div>
+  <p>${fotos.length} ${fotos.length===1?'foto guardada':'fotos guardadas'}. Continue enviando os seus momentos.</p>
+  <button class="ghost" id="peek" type="button">Sou do casal: espiar</button></div>`;
+  $('peek').onclick=()=>{const s=window.prompt('Senha do casal');if(s===C.senhaEspiar){peek=true;try{sessionStorage.setItem('espiar','1')}catch(e){}render()}};
+  return;
+ }
+ if(!fotos.length){g.innerHTML=`<p class="empty">${loaded?'A cápsula ainda está vazia. Seja o primeiro a guardar um momento.':'Carregando…'}</p>`;return}
+ g.innerHTML='<div class="grid">'+fotos.map((p,i)=>`<img loading="lazy" src="${thumb(p)}" data-i="${i}" alt="Foto da cápsula">`).join('')+'</div>';
+ g.querySelectorAll('img').forEach(im=>im.onclick=()=>{$('dimg').src=full(fotos[+im.dataset.i]);$('dlg').showModal()});
+}
+$('dlg').onclick=()=>$('dlg').close();
+
+async function load(){
+ if(!ready){loaded=true;render();st('Falta configurar o Cloudinary no início do arquivo.','err');return}
+ try{
+  const r=await fetch(`https://res.cloudinary.com/${C.cloudName}/image/list/${C.tag}.json?t=${Date.now()}`,{cache:'no-store'});
+  if(r.ok){const j=await r.json();fotos=(j.resources||[]).sort((a,b)=>b.created_at.localeCompare(a.created_at))}
+  else if(r.status!==404)throw 0;
+ }catch(e){}
+ loaded=true;render();
+}
+
+async function shrink(file){
+ try{
+  const bmp=await createImageBitmap(file,{imageOrientation:'from-image'});
+  const s=Math.min(1,2000/Math.max(bmp.width,bmp.height));
+  const c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);
+  c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+  const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));if(b)return b;
+ }catch(e){}
+ return file;
+}
+
+async function send(files){
+ if(!files.length||busy)return;
+ if(!ready){st('Falta configurar o Cloudinary no início do arquivo.','err');return}
+ busy=true;$('bcam').disabled=$('bgal').disabled=true;$('bar').hidden=false;
+ const nome=$('who').value.trim().replace(/[|=]/g,' ');
+ let ok=0,fail=0;
+ for(let i=0;i<files.length;i++){
+  st(`Enviando ${i+1} de ${files.length}…`);$('bari').style.width=`${i/files.length*100}%`;
+  try{
+   const fd=new FormData();
+   fd.append('file',await shrink(files[i]),'foto.jpg');
+   fd.append('upload_preset',C.uploadPreset);
+   fd.append('tags',C.tag);
+   if(nome)fd.append('context','nome='+nome);
+   const r=await fetch(`https://api.cloudinary.com/v1_1/${C.cloudName}/image/upload`,{method:'POST',body:fd});
+   if(!r.ok)throw 0;ok++;
+  }catch(e){fail++}
+ }
+ $('bari').style.width='100%';setTimeout(()=>{$('bar').hidden=true;$('bari').style.width='0'},800);
+ busy=false;$('bcam').disabled=$('bgal').disabled=false;
+ if(ok&&!fail)st(ok===1?'Foto guardada na cápsula. Obrigado!':`${ok} fotos guardadas na cápsula. Obrigado!`,'ok');
+ else if(ok)st(`${ok} guardadas e ${fail} não foram. Tente de novo as que faltaram.`,'err');
+ else st('Não foi possível enviar. Verifique a internet e tente de novo.','err');
+ setTimeout(load,1500);
+}
+$('bcam').onclick=()=>$('fcam').click();
+$('bgal').onclick=()=>$('fgal').click();
+$('fcam').onchange=e=>{send([...e.target.files]);e.target.value=''};
+$('fgal').onchange=e=>{send([...e.target.files]);e.target.value=''};
+
+function drawQR(){
+ const link=location.href.split('#')[0].split('?')[0];
+ const W=900,H=1200,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ x.fillStyle=T.main;x.fillRect(0,0,W,H);
+ x.strokeStyle=T.acc;x.lineWidth=3;x.strokeRect(36,36,W-72,H-72);x.lineWidth=1.5;x.strokeRect(50,50,W-100,H-100);
+ x.textAlign='center';x.fillStyle=T.acc;x.font='500 24px Jost, sans-serif';x.fillText('C Á P S U L A   D O   T E M P O',W/2,135);
+ x.fillStyle=T.light;let fs=86;x.font=`italic 500 ${fs}px "Cormorant Garamond", Georgia, serif`;
+ while(x.measureText(C.nomes).width>W-180&&fs>48){fs-=4;x.font=`italic 500 ${fs}px "Cormorant Garamond", Georgia, serif`}
+ x.fillText(C.nomes,W/2,240);
+ x.font='500 32px "Cormorant Garamond", Georgia, serif';x.fillText(fmt(C.casamento),W/2,295);
+ const box=480,bx=(W-box)/2,by=340;x.fillStyle='#fff';x.fillRect(bx,by,box,box);
+ try{const q=qrcode(0,'H');q.addData(link);q.make();const n=q.getModuleCount(),pad=34,cell=Math.floor((box-pad*2)/n),ox=bx+(box-cell*n)/2,oy=by+(box-cell*n)/2;
+  x.fillStyle=T.main;for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(q.isDark(i,j))x.fillRect(ox+j*cell,oy+i*cell,cell,cell)}catch(e){}
+ x.fillStyle=T.light;x.font='italic 500 40px "Cormorant Garamond", Georgia, serif';x.fillText('Simples, bobas ou bonitas: guarde aqui',W/2,910);
+ x.fillStyle=T.acc;x.font='400 24px Jost, sans-serif';x.fillText('Aponte a câmera e envie suas fotos',W/2,960);
+ x.font='500 22px Jost, sans-serif';x.fillText('A B R I R   E M',W/2,1035);
+ x.fillStyle=T.light;x.font='600 50px "Cormorant Garamond", Georgia, serif';x.fillText(fmt(C.abrirEm),W/2,1090);
+ $('qrimg').src=c.toDataURL('image/png');
+}
+drawQR();if(document.fonts)document.fonts.ready.then(drawQR);
+render();load();
+}
+</script>
+</body>
+</html>
